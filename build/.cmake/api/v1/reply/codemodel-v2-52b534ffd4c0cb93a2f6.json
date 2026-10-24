@@ -1,0 +1,78 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "HohmannTransferSim",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "HohmannTransferSim::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-HohmannTransferSim-Debug-08ca2988d32059de35c2.json",
+					"name" : "HohmannTransferSim",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "HohmannTransferSim_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-HohmannTransferSim_autogen-Debug-e138360d6234b7c090d5.json",
+					"name" : "HohmannTransferSim_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "HohmannTransferSim_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-HohmannTransferSim_autogen_timestamp_deps-Debug-38de55cefb883714f9c1.json",
+					"name" : "HohmannTransferSim_autogen_timestamp_deps",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/_Projects/hohmann_transfer_sim/build",
+		"source" : "C:/_Projects/hohmann_transfer_sim"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}
