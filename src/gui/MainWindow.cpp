@@ -2,43 +2,94 @@
 // implementation
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setWindowTitle("Hohmann Transfer Simulation");
-    resize(800, 850); // window size
+    resize(1100, 800);
 
-    // UI layout setup
     QWidget* centralWidget = new QWidget(this);
-    QVBoxLayout* layout = new QVBoxLayout(centralWidget);
+    QHBoxLayout* mainLayout = new QHBoxLayout(centralWidget);
 
+    // simulation canvas
     scene = new QGraphicsScene(this);
-    // scene->setSceneRect(-400, -400, 800, 800);
     scene->setSceneRect(-2000, -2000, 4000, 4000);
-    
-
     view = new QGraphicsView(scene, this);
     view->setRenderHint(QPainter::Antialiasing);
-    view->scale(0.7, 0.7);
+
+    // settings canvas
+    QWidget* controlPanel = new QWidget();
+    controlPanel->setFixedWidth(220);
+
+    QVBoxLayout* controlLayout = new QVBoxLayout(controlPanel);
+
+    statsLabel = new QLabel("Initializing Telemetry", this);
+    statsLabel->setAlignment(Qt::AlignTop);
+    timeLabel = new QLabel("", this);
+    // timeLabel->setAlignment(Qt::AlignBottom);
 
     burnButton = new QPushButton("Execute Transfer Burn", this);
     burnButton->setFixedHeight(40);
 
-    layout->addWidget(view);
-    layout->addWidget(burnButton);
+    pauseButton = new QPushButton("Pause", this);
+    resetButton = new QPushButton("Reset Simulation", this);
+
+    QPushButton* zoomInBtn = new QPushButton("Zoom in", this);
+    QPushButton* zoomOutBtn = new QPushButton("Zoom out", this);
+
+    QLabel* speedLabel = new QLabel("Time Scale:", this);
+    QSlider* speedSlider = new QSlider(Qt::Horizontal, this);
+    speedSlider->setRange(10, 5000);
+    speedSlider->setValue(1000);
+
+    // add widgets to the right-side panel
+    controlLayout->addWidget(burnButton);
+    controlLayout->addWidget(pauseButton);
+    controlLayout->addWidget(resetButton);
+    controlLayout->addWidget(zoomInBtn);
+    controlLayout->addWidget(zoomOutBtn);
+    controlLayout->addWidget(speedLabel);
+    controlLayout->addWidget(speedSlider);
+    controlLayout->addWidget(timeLabel);
+    controlLayout->addWidget(statsLabel, 1);
+
+    mainLayout->addWidget(view, 1);
+    mainLayout->addWidget(controlPanel);
     setCentralWidget(centralWidget);
 
+    connect(pauseButton, &QPushButton::clicked, this, &MainWindow::togglePause);
+    connect(resetButton, &QPushButton::clicked, this, &MainWindow::resetSimulation);
+    connect(zoomInBtn, &QPushButton::clicked, this, &MainWindow::zoomIn);
+    connect(zoomOutBtn, &QPushButton::clicked, this, &MainWindow::zoomOut);
+    connect(speedSlider, &QSlider::valueChanged, this, &MainWindow::setTimeScale);
+    
+    
     // physics and graphics setup
-    engine = new PhysicsEngine(1000.0);
+    engine = new PhysicsEngine(SUN_MU);
 
-    // earth
-    scene->addEllipse(-20, -20, 40, 40, QPen(Qt::NoPen), QBrush(Qt::blue));
+    // draw the Sun at (0,0)
+    scene->addEllipse(-15, -15, 30, 30, QPen(Qt::NoPen), QBrush(Qt::yellow));
+    
+    // draw Mars's orbit
+    double marsVisualR = MARS_R * VISUAL_SCALE;
+    scene->addEllipse(-marsVisualR, -marsVisualR, marsVisualR*2, marsVisualR*2, QPen(Qt::green, 1, Qt::DashLine), QBrush(Qt::NoBrush));
 
-    // target orbit(radius = 300)
-    // dashed green line to show destination
-    scene->addEllipse(-300, -300, 600, 600, QPen(Qt::green, 1, Qt::DashLine), QBrush(Qt::NoBrush));
+    // spawn Mars
+    marsAngle = 1.0; // start at an offset
+    marsAngularVelocity = std::sqrt(SUN_MU / std::pow(MARS_R, 3));
+    marsVisual = scene->addEllipse(-5, -5, 10, 10, QPen(Qt::NoPen), QBrush(QColor(255, 100, 0)));
 
-    // spacecraft
-    shipState = new StateVector{150.0, 0.0, 0.0, 2.5819};
+    // spawn Earth
+    earthAngle = 0.0;
+    earthAngularVelocity = std::sqrt(SUN_MU / std::pow(EARTH_R, 3));
+    earthVisual = scene->addEllipse(-6, -6, 12, 12, QPen(Qt::NoPen), QBrush(Qt::blue));
+
+    // spawn spacecraft at Earth
+    double earthVelocity = std::sqrt(SUN_MU / EARTH_R);
+    shipState = new StateVector{EARTH_R, 0.0, 0.0, earthVelocity};
+
     engine->addEntity(shipState);
-    shipVisual = new Spacecraft(shipState, 5.0, Qt::red);
+    shipVisual = new Spacecraft(shipState, 4.0, Qt::red);
     scene->addItem(shipVisual->getGraphicsItem());
+
+    // hide spacecraft initially
+    shipVisual->getGraphicsItem()->setVisible(false);
 
     // wiring signals
     connect(burnButton, &QPushButton::clicked, this, &MainWindow::executeBurn);
@@ -55,49 +106,106 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::updateSimulation(){
-    // step the physics math forward, dt = 0.16 to keep visual speed manageable
-    engine->step(0.16);
+    // 100 seconds per tick * 1000 ticks = 100,000 simulated seconds per visual frame
+    double PHYSICS_DT = 100.0;
+    // run the math backend thousands of times
+    for (int i = 0; i < timeWarpSteps; ++i){
+        engine->step(PHYSICS_DT);
 
-    // tell the visual ship to read its new backend (x,y) anmd update the screen
-    // scaleFactor = 1.0 because our simplified units fit on screen perfectly
-    shipVisual->updateVisualPosition(1.0);
+        // advance Mars's angle
+        marsAngle += marsAngularVelocity * PHYSICS_DT;
 
-    // autonomous 2nd burn trigger
-    if (isCoasting){
-        // calculate the dot product of position and velocity
-        double dotProduct = (shipState->x * shipState->vx) + (shipState->y * shipState->vy);
+        // keep angle in bounds
+        if (marsAngle > 2.0 * 3.1415926535) {
+            marsAngle -= 2.0 * 3.1415926535;
+        }
 
-        // calculate current distance from center
-        double r = std::sqrt(shipState->x * shipState->x + shipState->y * shipState->y);
+        // advance Earth's angle
+        earthAngle += earthAngularVelocity * PHYSICS_DT;
+        if (earthAngle > 2.0 * 3.1415926535){
+            earthAngle -= 2.0 * 3.1415926535;
+        }
 
-        // if dot product <= 0, we have reached apoapsis
-        // also check r > 200 so burn doesnt trigger at starting periapsis
-        if (dotProduct <= 0.0 && r > 200.0) {
-            // calculate current speeed
-            double current_speed = std::sqrt(shipState->vx * shipState->vx + shipState->vy * shipState->vy);
+        // 1st burn
+        if (waitingForLaunchWindow) {
+            double shipAngle = std::atan2(shipState->y, shipState->x);
+            double relativeAngle = marsAngle - shipAngle;
 
-            // apply the saved arrival burn prograde
-            shipState->vx += pendingArrivalBurn * (shipState->vx / current_speed);
-            shipState->vy += pendingArrivalBurn * (shipState->vy / current_speed);
+            // normalize angle
+            while (relativeAngle < 0.0){
+                relativeAngle += 2.0 * 3.1415926535;
+            }
+            while (relativeAngle >= 2.0 * 3.1415926535){
+                relativeAngle -= 2.0 * 3.1415926535;
+            }
 
-            // disarm trigger and update ui
-            isCoasting = false;
-            burnButton ->setText("Transfer Complete");
+            // if planets align within a 0.005 radian tolerance, burn
+            if (std::abs(relativeAngle - targetPhaseAngle) < 0.005){
+                double current_speed = std::sqrt(shipState->vx * shipState->vx + shipState->vy * shipState->vy);
+
+                shipState->vx += pendingDepartureBurn * (shipState->vx / current_speed);
+                shipState->vy += pendingDepartureBurn * (shipState->vy / current_speed);
+
+                waitingForLaunchWindow = false;
+                isCoasting = true;
+
+                shipVisual->getGraphicsItem()->setVisible(true);
+
+                burnButton->setText("Burn Complete");
+            }
+        }
+
+        // 2nd burn
+        if (isCoasting) {
+            // calculate the dot product of position and velocity
+            double dotProduct = (shipState->x * shipState->vx) + (shipState->y * shipState->vy);
+
+            // calculate current distance from center
+            double r = std::sqrt(shipState->x * shipState->x + shipState->y * shipState->y);
+
+            if (dotProduct <= 0.0 && r > (EARTH_R + 10000.0)) {
+                // calculate current speed
+                double current_speed = std::sqrt(shipState->vx * shipState->vx + shipState->vy * shipState->vy);
+
+                // apply the saved arrival burn prograde
+                shipState->vx += pendingArrivalBurn * (shipState->vx / current_speed);
+                shipState->vy += pendingArrivalBurn * (shipState->vy / current_speed);
+
+                // disarm trigger and update ui
+                isCoasting = false;
+                burnButton ->setText("Transfer Complete");
+            }
         }
     }
+
+    // update UI once per frame after the math finishes
+    shipVisual->updateVisualPosition(VISUAL_SCALE);
+
+    // update Mars visuals
+    double marsPhysicsX = MARS_R * std::cos(marsAngle);
+    double marsPhysicsY = MARS_R * std::sin(marsAngle);
+    marsVisual->setPos(marsPhysicsX * VISUAL_SCALE, -marsPhysicsY * VISUAL_SCALE);
+
+    // update Earth visuals
+    double earthPhysicsX = EARTH_R * std::cos(earthAngle);
+    double earthPhysicsY = EARTH_R * std::sin(earthAngle);
+    earthVisual->setPos(earthPhysicsX * VISUAL_SCALE, -earthPhysicsY * VISUAL_SCALE);
 
     // Visual trail
     
     // Spawn a new trail particle at the current spacecraft position.
     // We draw a tiny 2x2 dot and offset it by -1 to perfectly center it.
-    double screenX = shipState->x * 1.0; 
-    double screenY = -shipState->y * 1.0;
-    
-    QGraphicsEllipseItem* dot = scene->addEllipse(screenX - 1, screenY - 1, 2, 2, QPen(Qt::NoPen), QBrush(Qt::gray));
-    dot->setOpacity(0.8); // Start slightly transparent
-    
-    // Add the new dot to our tracker list
-    trail.push_back(dot);
+    if (shipVisual->getGraphicsItem()->isVisible()) {
+        double screenX = shipState->x * VISUAL_SCALE; 
+        double screenY = -shipState->y * VISUAL_SCALE;
+        
+        QGraphicsEllipseItem* dot = scene->addEllipse(screenX - 1, screenY - 1, 2, 2, QPen(Qt::NoPen), QBrush(Qt::gray));
+        dot->setOpacity(0.8); // Start slightly transparent
+        
+        // Add the new dot to our tracker list
+        trail.push_back(dot);
+    }
+
 
     // 2. Loop through all existing dots to fade and clean them up
     for (auto it = trail.begin(); it != trail.end(); ) {
@@ -115,26 +223,95 @@ void MainWindow::updateSimulation(){
             ++it; // Move to the next particle
         }
     }
+
+    // stats
+    double current_speed = std::sqrt(shipState->vx * shipState->vx + shipState->vy * shipState->vy);
+    double dist_to_sun = std::sqrt(shipState->x * shipState->x + shipState->y * shipState->y);
+    
+    double dx = shipState->x - marsPhysicsX;
+    double dy = shipState->y - marsPhysicsY;
+    double dist_to_mars = std::sqrt(dx * dx + dy * dy);
+    QString timeText = QString("%4x Real Time\n\n").arg(timeWarpSteps);
+    QString statsText = QString(
+        "Spacecraft Speed:\n%1 km/s\n\n"
+        "Distance to Sun:\n%2 million km\n\n"
+        "Distance to Mars:\n%3 million km\n\n"
+    ).arg(current_speed, 0, 'f', 2)
+     .arg(dist_to_sun / 1e6, 0, 'f', 2)
+     .arg(dist_to_mars / 1e6, 0, 'f', 2);
+
+    statsLabel->setText(statsText);
+    timeLabel->setText(timeText);
 }
 
 void MainWindow::executeBurn() {
     if (burnExecuted) return;
 
-    // get deltav needed to go from 150 to 300
-    HohmannManuever manuever = calculate_hohmann(150.0, 300.0, 1000.0);
+    // calculate math
+    HohmannManeuver maneuver = calculate_hohmann(EARTH_R, MARS_R, SUN_MU);
 
-    // get spacecrafts current speed
-    double current_speed = std::sqrt(shipState->vx * shipState->vx + shipState->vy * shipState->vy);
+    // save the burns required
+    pendingDepartureBurn = maneuver.departure_burn;
+    pendingArrivalBurn = maneuver.arrival_burn;
 
-    // add the deltav to the x and y components of the velocity
-    // multiply the scalar burn by the normalized vector to ensure the scalar we trhust strictly forward
-    shipState->vx += manuever.departure_burn * (shipState->vx / current_speed);
-    shipState->vy += manuever.departure_burn * (shipState->vy / current_speed);
+    // calculate and save required phase angle
+    targetPhaseAngle = calculate_phase_angle(MARS_R, SUN_MU, maneuver.time_of_flight);
 
-    pendingArrivalBurn = manuever.arrival_burn; // save for later
-    isCoasting = true;
-
+    // 4. Arm the trigger
+    waitingForLaunchWindow = true;
     burnExecuted = true;
-    burnButton->setText("Coasting... Waiting for Apoapsis");
-    burnButton->setEnabled(false); // disable button
+
+    // arm trigger
+    burnButton->setText("Waiting for Alignment...");
+    burnButton->setEnabled(false);
+}
+
+void MainWindow::togglePause() {
+    isPaused = !isPaused;
+    if (isPaused) {
+        timer->stop();
+        pauseButton->setText("Resume");
+    }
+    else {
+        timer->start(16);
+        pauseButton->setText("Pause");
+    }
+}
+
+void MainWindow::setTimeScale(int value){
+    timeWarpSteps = value;
+}
+
+void MainWindow::zoomIn(){
+    view->scale(1.2, 1.2);
+}
+
+void MainWindow::zoomOut(){
+    view->scale(1.0 / 1.2, 1.0 / 1.2);
+}
+
+void MainWindow::resetSimulation(){
+    // reset everything
+    waitingForLaunchWindow = false;
+    isCoasting = false;
+    burnExecuted = false;
+    
+    earthAngle = 0.0;
+    marsAngle = 1.0; 
+
+    double earthVelocity = std::sqrt(SUN_MU / EARTH_R);
+    shipState->x = EARTH_R;
+    shipState->y = 0.0;
+    shipState->vx = 0.0;
+    shipState->vy = earthVelocity;
+    shipVisual->getGraphicsItem()->setVisible(false);
+
+    for (QGraphicsEllipseItem* particle : trail) {
+        scene->removeItem(particle);
+        delete particle;
+    }
+    trail.clear();
+    
+    burnButton->setText("Execute Transfer Burn");
+    burnButton->setEnabled(true);
 }

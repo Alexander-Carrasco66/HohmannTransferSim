@@ -7,6 +7,9 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <list>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QSlider>
 
 #include "../core/PhysicsEngine.h"
 #include "../core/StateVectors.h"
@@ -25,6 +28,12 @@ private slots:
     void updateSimulation();
     void executeBurn(); // for button
 
+    void togglePause();
+    void resetSimulation();
+    void zoomIn();
+    void zoomOut();
+    void setTimeScale(int value);
+
 private:
     QGraphicsView* view;
     QGraphicsScene* scene;
@@ -40,4 +49,33 @@ private:
 
     double pendingArrivalBurn = 0.0;
     bool isCoasting = false;
+
+    // real-world constants
+    // units: km and km/s
+    constexpr static double SUN_MU = 1.327e11;
+    constexpr static double EARTH_R = 149.6e6;
+    constexpr static double MARS_R = 227.9e6;
+    constexpr static double VISUAL_SCALE = 1.0e-6; // 1 pixel = 1 million km
+
+    // Mars
+    double marsAngle;
+    double marsAngularVelocity;
+    QGraphicsEllipseItem* marsVisual;
+
+    // Earth
+    double earthAngle;
+    double earthAngularVelocity;
+    QGraphicsEllipseItem* earthVisual;
+
+    // launch window tracking
+    bool waitingForLaunchWindow = false;
+    double targetPhaseAngle = 0.0;
+    double pendingDepartureBurn = 0.0;
+
+    QLabel* statsLabel;
+    QLabel* timeLabel;
+    QPushButton* pauseButton;
+    QPushButton* resetButton;
+    int timeWarpSteps = 1000;
+    bool isPaused = false;
 };

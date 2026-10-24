@@ -453,6 +453,16 @@ CMakeFiles/HohmannTransferSim.dir/src/gui/MainWindow.cpp.obj: \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qlayoutitem.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/qgridlayout.h \
  C:/Qt/6.12.0/mingw_64/include/QtWidgets/QWidget \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/QHBoxLayout \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/QLabel \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qlabel.h \
+ C:/Qt/6.12.0/mingw_64/include/QtGui/qpicture.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qiodevice.h \
+ C:/Qt/6.12.0/mingw_64/include/QtGui/qtextdocument.h \
+ C:/Qt/6.12.0/mingw_64/include/QtCore/qurl.h \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/QSlider \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qslider.h \
+ C:/Qt/6.12.0/mingw_64/include/QtWidgets/qabstractslider.h \
  C:/_Projects/hohmann_transfer_sim/src/core/PhysicsEngine.h \
  C:/_Projects/hohmann_transfer_sim/src/core/StateVectors.h \
  C:/_Projects/hohmann_transfer_sim/src/entities/Spacecraft.h \

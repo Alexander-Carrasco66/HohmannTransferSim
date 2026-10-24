@@ -62,6 +62,7 @@ C:/_Projects/hohmann_transfer_sim/src/gui/MainWindow.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qglobalstatic.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qhash.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qhashfunctions.h
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qiodevice.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qiodevicebase.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qiterable.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qiterator.h
@@ -134,6 +135,7 @@ C:/_Projects/hohmann_transfer_sim/src/gui/MainWindow.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qtversionchecks.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qtypeinfo.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qtypes.h
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qurl.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qutf8stringview.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qvariant.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtCore/qvarlengtharray.h
@@ -158,12 +160,14 @@ C:/_Projects/hohmann_transfer_sim/src/gui/MainWindow.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qpainterpath.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qpalette.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qpen.h
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qpicture.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qpixelformat.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qpixmap.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qpolygon.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qregion.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qrgb.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qrgba64.h
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qtextdocument.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qtextoption.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qtgui-config.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtGui/qtguiexports.h
@@ -174,24 +178,30 @@ C:/_Projects/hohmann_transfer_sim/src/gui/MainWindow.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QGraphicsEllipseItem
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QGraphicsScene
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QGraphicsView
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QHBoxLayout
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QLabel
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QMainWindow
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QPushButton
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QSlider
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QVBoxLayout
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/QWidget
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qabstractbutton.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qabstractscrollarea.h
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qabstractslider.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qboxlayout.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qframe.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qgraphicsitem.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qgraphicsscene.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qgraphicsview.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qgridlayout.h
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qlabel.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qlayout.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qlayoutitem.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qmainwindow.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qpushbutton.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qscrollarea.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qsizepolicy.h
+ mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qslider.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtabwidget.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgets-config.h
  mdp:C:/Qt/6.12.0/mingw_64/include/QtWidgets/qtwidgetsexports.h

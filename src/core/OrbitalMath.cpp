@@ -2,7 +2,7 @@
 #include <cmath>
 #include <numbers>
 
-HohmannManuever calculate_hohmann(double r1, double r2, double mu) {
+HohmannManeuver calculate_hohmann(double r1, double r2, double mu) {
     // given the radius of the initial orbit, the radius of the target orbit, and mu
     // return departure burn(first burn, enters the transfer ellipse from the initial orbit), arrival burn(2nd burn, circularizes the orbit upon reaching the target radius)
     // and total deltav and transfer time
@@ -22,5 +22,13 @@ HohmannManuever calculate_hohmann(double r1, double r2, double mu) {
     double time_of_flight = std::numbers::pi * std::sqrt(std::pow(semi_major_axis, 3) / mu);
 
     return {departure_burn, arrival_burn, delta_v_total, time_of_flight};
-
 }
+
+double calculate_phase_angle(double r2, double mu, double time_of_flight) {
+    // angular velocity of target planet
+    double omega_mars = std::sqrt(mu / std::pow(r2, 3));
+
+    // required relative angle between Earth and Mars at launch
+    return std::numbers::pi - (omega_mars * time_of_flight);
+}
+
