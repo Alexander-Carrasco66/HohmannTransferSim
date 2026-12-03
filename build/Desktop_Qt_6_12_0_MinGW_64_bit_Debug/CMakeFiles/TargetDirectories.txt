@@ -1,0 +1,5 @@
+C:/Projects/HohmannTransferSim/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/HohmannTransferSim.dir
+C:/Projects/HohmannTransferSim/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/edit_cache.dir
+C:/Projects/HohmannTransferSim/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/rebuild_cache.dir
+C:/Projects/HohmannTransferSim/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/HohmannTransferSim_autogen_timestamp_deps.dir
+C:/Projects/HohmannTransferSim/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/HohmannTransferSim_autogen.dir
