@@ -19,12 +19,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
     QVBoxLayout* controlLayout = new QVBoxLayout(controlPanel);
 
-    statsLabel = new QLabel("Initializing Telemetry", this);
+    statsLabel = new QLabel("", this);
     statsLabel->setAlignment(Qt::AlignTop);
     timeLabel = new QLabel("", this);
     // timeLabel->setAlignment(Qt::AlignBottom);
 
-    burnButton = new QPushButton("Execute Transfer Burn", this);
+    burnButton = new QPushButton("Start", this);
     burnButton->setFixedHeight(40);
 
     pauseButton = new QPushButton("Pause", this);
@@ -79,6 +79,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     earthAngle = 0.0;
     earthAngularVelocity = std::sqrt(SUN_MU / std::pow(EARTH_R, 3));
     earthVisual = scene->addEllipse(-6, -6, 12, 12, QPen(Qt::NoPen), QBrush(Qt::blue));
+    
+    // draw Earth's orbit
+    double earthVisualR = EARTH_R * VISUAL_SCALE;
+    scene->addEllipse(-earthVisualR, -earthVisualR, earthVisualR*2, earthVisualR*2, QPen(Qt::white, 1, Qt::DashLine), QBrush(Qt::NoBrush));
 
     // spawn spacecraft at Earth
     double earthVelocity = std::sqrt(SUN_MU / EARTH_R);
@@ -111,6 +115,12 @@ void MainWindow::updateSimulation(){
     // run the math backend thousands of times
     for (int i = 0; i < timeWarpSteps; ++i){
         engine->step(PHYSICS_DT);
+
+        totalSimTime += PHYSICS_DT;
+
+        if (isCoasting) {
+            timeSinceLaunch += PHYSICS_DT;
+        }
 
         // advance Mars's angle
         marsAngle += marsAngularVelocity * PHYSICS_DT;
@@ -226,19 +236,24 @@ void MainWindow::updateSimulation(){
 
     // stats
     double current_speed = std::sqrt(shipState->vx * shipState->vx + shipState->vy * shipState->vy);
-    double dist_to_sun = std::sqrt(shipState->x * shipState->x + shipState->y * shipState->y);
     
     double dx = shipState->x - marsPhysicsX;
     double dy = shipState->y - marsPhysicsY;
     double dist_to_mars = std::sqrt(dx * dx + dy * dy);
-    QString timeText = QString("%4x Real Time\n\n").arg(timeWarpSteps);
+
+    double totalDays = totalSimTime / 86400.0;
+    double launchDays = timeSinceLaunch / 86400.0;
+
+    double framesPerSecond = 1000.0 / 16.0;
+    double trueMultiplier = (timeWarpSteps * PHYSICS_DT) * framesPerSecond;
+
+    QString timeText = QString("%6M x Real Time\n\n").arg(trueMultiplier / 1000000.0, 0, 'f', 2);
     QString statsText = QString(
-        "Spacecraft Speed:\n%1 km/s\n\n"
-        "Distance to Sun:\n%2 million km\n\n"
-        "Distance to Mars:\n%3 million km\n\n"
-    ).arg(current_speed, 0, 'f', 2)
-     .arg(dist_to_sun / 1e6, 0, 'f', 2)
-     .arg(dist_to_mars / 1e6, 0, 'f', 2);
+        "Elapsed Time:\n%1 Days\n\n"
+        "Transit Time:\n%2 Days\n\n"
+        "Spacecraft Speed:\n%3 km/s\n\n"
+        "Distance to Mars:\n%4 million km\n\n"
+    ).arg(totalDays, 0, 'f', 1).arg(launchDays, 0, 'f', 1).arg(current_speed, 0, 'f', 2).arg(dist_to_mars / 1e6, 0, 'f', 2);
 
     statsLabel->setText(statsText);
     timeLabel->setText(timeText);
@@ -297,7 +312,10 @@ void MainWindow::resetSimulation(){
     burnExecuted = false;
     
     earthAngle = 0.0;
-    marsAngle = 1.0; 
+    marsAngle = 1.0;
+
+    totalSimTime = 0.0;
+    timeSinceLaunch = 0.0;
 
     double earthVelocity = std::sqrt(SUN_MU / EARTH_R);
     shipState->x = EARTH_R;
@@ -312,6 +330,6 @@ void MainWindow::resetSimulation(){
     }
     trail.clear();
     
-    burnButton->setText("Execute Transfer Burn");
+    burnButton->setText("Start");
     burnButton->setEnabled(true);
 }

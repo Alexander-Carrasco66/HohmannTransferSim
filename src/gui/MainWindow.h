@@ -78,4 +78,7 @@ private:
     QPushButton* resetButton;
     int timeWarpSteps = 1000;
     bool isPaused = false;
+
+    double totalSimTime = 0.0;
+    double timeSinceLaunch = 0.0;
 };
